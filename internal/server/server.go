@@ -364,7 +364,15 @@ func (s *Server) handleGetItem(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadGateway, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"id": item["Id"], "name": item["Name"]})
+	// tvdb/tmdb let the GUI match the show against the FillerLists dataset
+	out := map[string]any{"id": item["Id"], "name": item["Name"], "tvdb": "", "tmdb": ""}
+	ids, _ := item["ProviderIds"].(map[string]any)
+	for k, v := range ids {
+		if key := strings.ToLower(k); key == "tvdb" || key == "tmdb" {
+			out[key] = fmt.Sprint(v)
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // ---- edit handlers ----

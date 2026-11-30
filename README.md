@@ -21,6 +21,11 @@ absolute number so it shows as S02**E41**.
 - **Filler tagging**: paste absolute episode numbers/ranges (`26, 97, 101-106`) and the
   matching episodes get `(FILLER) ` prefixed to their title. Untag removes the prefix
   (and the legacy ` (FILLER)` suffix from the old Python scripts).
+- **Fill from FillerLists**: for shows covered by [FillerLists](https://fillerlists.com/data)
+  (One Piece, Naruto, Bleach and other long-running anime), one click fills the filler field
+  from its dataset, matched by the series' TVDB/TMDB ID. Your browser fetches
+  `https://fillerlists.com/data/shows.json` only when you click the button. The numbers use
+  original broadcast order, so check them against the Abs column before applying.
 - **Title editing**: click any title in the episode table to edit it inline.
 - **Dry-run previews**: every action can be previewed before writing anything.
 - **Skip list**: per show, a list of absolute episode numbers that are never modified —
@@ -104,7 +109,7 @@ POST /api/config                      {jellyfinUrl, apiKey, username, port, webh
 GET  /api/users
 GET  /api/users/{userId}/views
 GET  /api/users/{userId}/views/{viewId}/series?search=
-GET  /api/users/{userId}/items/{itemId}
+GET  /api/users/{userId}/items/{itemId}   ({id, name, tvdb, tmdb})
 GET  /api/series/{seriesId}/episodes
 POST /api/items/{itemId}/title        {userId, title}
 POST /api/runs                        {dryRun, nfoRefresh, label, jobs:[{userId, seriesId, seriesName, action, fillerRanges, skipRanges}]}
@@ -153,3 +158,9 @@ Bleach (2004), absolute episode numbers:
 ```
 33, 50, 64-108, 128-137, 147-149, 168-189, 204-205, 213-214, 228-266, 287, 298-299, 303-305, 311-341, 355
 ```
+
+## Credits
+
+Anime filler data from [FillerLists](https://fillerlists.com/data) and its sources, under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It is fetched at runtime and
+not bundled in this repo.

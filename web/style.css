@@ -251,6 +251,9 @@ td.tags { white-space: nowrap; }
 }
 .edit-banner[hidden] { display: none; }
 .save-status { color: var(--good); font-size: 12px; align-self: center; }
+.fillerlists-note { flex-basis: 100%; margin: 0; }
+.fillerlists-note[hidden] { display: none; }
+.fillerlists-note a { color: var(--accent-2); }
 .runs-list li { cursor: pointer; border-radius: 6px; }
 .runs-list li:hover { background: var(--panel-2); }
 

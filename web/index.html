@@ -111,6 +111,7 @@
         <label class="grow">Filler episodes (absolute numbers) <span class="muted small">— or click F in the table</span>
           <input id="fillerRanges" type="text" placeholder="e.g. 26, 97, 101-106, 136-140">
         </label>
+        <button id="fillerListsBtn" class="btn" type="button" title="Fill the filler field from the FillerLists dataset (matched by TVDB/TMDB ID; covers a limited set of long-running anime)">Fill from FillerLists</button>
         <label class="grow">Skip episodes — never modified <span class="muted small">— or click S in the table</span>
           <input id="skipRanges" type="text" placeholder="e.g. 1-5, 12">
         </label>
@@ -120,6 +121,7 @@
         <button id="applyBtn" class="btn primary">Apply</button>
         <button id="saveRuleBtn" class="btn" title="Save as a rule: used by “Run all”, the schedule, and Sonarr webhooks">💾 Save rule</button>
         <span id="saveStatus" class="save-status"></span>
+        <p id="fillerListsNote" class="fillerlists-note muted small" hidden></p>
       </div>
 
       <table id="epTable">

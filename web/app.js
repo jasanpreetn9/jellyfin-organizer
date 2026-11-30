@@ -232,6 +232,7 @@ async function selectShow(s, editRule = null) {
   $("actionSelect").value = rule?.action || "set_absolute";
   $("nfoRefresh").checked = rule ? rule.nfoRefresh : true;
   $("autoRule").checked = rule ? rule.auto : true;
+  $("fillerListsNote").hidden = true;
 
   state.episodes = [];
   $("epTable").querySelector("tbody").innerHTML = "";
@@ -400,6 +401,59 @@ function editTitle(ep, td) {
     done();
   };
   input.onblur = done;
+}
+
+// ---------- FillerLists auto-fill ----------
+
+// Fetched from the browser only when the button is clicked; the file is static
+// and CORS-open. Only the show's TVDB/TMDB IDs are compared, locally.
+const FILLERLISTS_URL = "https://fillerlists.com/data/shows.json";
+let fillerListsData = null;
+
+async function fillFromFillerLists() {
+  const note = $("fillerListsNote");
+  const show = state.show;
+  note.hidden = false;
+  note.textContent = "looking up FillerLists…";
+  let item, data;
+  try {
+    [item, data] = await Promise.all([
+      api(`/api/users/${currentJob().userId}/items/${show.id}`),
+      fillerListsData || (fillerListsData = fetch(FILLERLISTS_URL).then((r) => {
+        if (!r.ok) throw new Error(`FillerLists HTTP ${r.status}`);
+        return r.json();
+      })),
+    ]);
+  } catch (e) {
+    fillerListsData = null; // retry on the next click
+    note.textContent = "FillerLists lookup failed: " + e.message;
+    return;
+  }
+  if (state.show !== show) return; // another show was picked while loading
+  const match = (data.shows || []).find((s) =>
+    (item.tvdb && String(s.ids?.tvdb) === item.tvdb) || (item.tmdb && String(s.ids?.tmdb) === item.tmdb));
+  if (!match) {
+    note.textContent = item.tvdb || item.tmdb
+      ? `${show.name} isn't in FillerLists (it covers ${data.shows.length} shows) — enter fillers by hand.`
+      : `${show.name} has no TVDB/TMDB ID in Jellyfin, so it can't be matched.`;
+    return;
+  }
+  const ranges = match.fillerEpisodes || "";
+  const input = $("fillerRanges");
+  if (input.value.trim() && input.value.trim() !== ranges &&
+      !confirm(`Replace the current filler list with FillerLists' list for ${match.name}?`)) {
+    note.hidden = true;
+    return;
+  }
+  input.value = ranges;
+  renderEpisodes();
+  const count = parseRangesClient(ranges).size;
+  note.innerHTML =
+    `${count ? `Filled ${count} filler episode(s)` : "FillerLists marks no filler episodes"} for ` +
+    `<a href="${esc(match.url)}" target="_blank" rel="noopener">${esc(match.name)}</a>` +
+    ` (original broadcast order — check it lines up with the Abs column). ` +
+    `Anime filler data from <a href="https://fillerlists.com/data" target="_blank" rel="noopener">FillerLists</a>` +
+    ` and its sources, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.`;
 }
 
 // ---------- actions / runs ----------
@@ -678,6 +732,7 @@ $("viewSelect").onchange = () => onViewChange().catch(alertErr);
 $("seriesSearch").oninput = renderSeriesList;
 $("fillerRanges").oninput = () => state.episodes.length && renderEpisodes();
 $("skipRanges").oninput = () => state.episodes.length && renderEpisodes();
+$("fillerListsBtn").onclick = () => fillFromFillerLists().catch(alertErr);
 $("previewBtn").onclick = () => runCurrent(true).catch(alertErr);
 $("applyBtn").onclick = () => runCurrent(false).catch(alertErr);
 $("saveRuleBtn").onclick = () => saveRule().catch(alertErr);
